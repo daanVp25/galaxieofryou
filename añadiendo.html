@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Carga de Corazón</title>
+<style>
+  :root{
+    --bg1:#000010;
+    --bg2:#000;
+    --accent:#ff477e;
+    --accent-2:#ffb3c6;
+    --muted:#9aa4b2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:radial-gradient(ellipse at center,var(--bg1) 0%, var(--bg2) 100%);font-family:"Courier New",monospace;color:#fff;overflow:hidden}
+  .page {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:24px;
+    padding:24px;
+    position:relative;
+  }
+
+  /* GLITCH TOP MESSAGE */
+  .glitch {
+    position:relative;
+    font-size:clamp(1rem,3.6vw,2rem);
+    letter-spacing:2px;
+    color:#cfe8ff;
+    text-transform:uppercase;
+    pointer-events:none;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position:absolute; left:0; top:0; width:100%;
+  }
+  .glitch::before{ color:#ff2a6d; mix-blend-mode:screen; animation:gt 2s infinite linear alternate-reverse; }
+  .glitch::after{ color:#00eaff; mix-blend-mode:screen; animation:gb 2.3s infinite linear alternate-reverse; opacity:.9; }
+  @keyframes gt{
+    0%{transform:translate(-2px,-2px); clip-path: inset(0 0 90% 0)} 
+    20%{transform:translate(2px,-1px); clip-path: inset(10% 0 70% 0)}
+    40%{transform:translate(-1px,2px); clip-path: inset(30% 0 40% 0)}
+    60%{transform:translate(0,0); clip-path: inset(0 0 100% 0)}
+    100%{transform:translate(0,0); clip-path: inset(0 0 100% 0)}
+  }
+  @keyframes gb{
+    0%{transform:translate(1px,1px); clip-path: inset(90% 0 0 0)}
+    20%{transform:translate(-1px,1px); clip-path: inset(60% 0 20% 0)}
+    50%{transform:translate(1px,-1px); clip-path: inset(80% 0 5% 0)}
+    100%{transform:translate(0,0); clip-path: inset(100% 0 0 0)}
+  }
+
+  /* Stage / Heart block */
+  .stage {
+    width: min(520px, 86vw);
+    max-width:520px;
+    height: min(520px, 86vh);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    pointer-events:auto;
+  }
+
+  /* SVG heart container (centered) */
+  .heart-wrap {
+    width:260px;
+    height:260px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  /* Heart SVG palpitante */
+  .heart-svg {
+    width:100%;
+    height:100%;
+    transform-origin:50% 50%;
+    animation:idlePulse 1600ms ease-in-out infinite;
+    cursor:pointer;
+    user-select:none;
+  }
+  .heart-svg.filling { animation:fillPulse 700ms ease-in-out infinite; }
+  @keyframes idlePulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes fillPulse{0%{transform:scale(1.06)}50%{transform:scale(1.12)}100%{transform:scale(1.06)}}
+
+  /* Particles / messages (container absolute) */
+  .particles-layer {
+    position:absolute; inset:0; pointer-events:none; z-index:5;
+  }
+  .particle {
+    position:absolute;
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:999px;
+    background: rgba(0,0,0,0.55);
+    color:#fff;
+    font-weight:700;
+    font-size:14px;
+    white-space:nowrap;
+    transform-origin:center;
+    will-change: transform, opacity;
+    box-shadow:0 6px 18px rgba(0,0,0,0.5);
+  }
+
+  /* Galaxy layers */
+  .stars, .shooting-stars {
+    position:absolute; inset:0; z-index:0; pointer-events:none;
+  }
+  .star { position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; opacity:.85; animation:blink 2s infinite alternate; filter:drop-shadow(0 0 6px rgba(255,255,255,0.08)); }
+  @keyframes blink{from{opacity:.2}to{opacity:1}}
+  .shooting-star { position:absolute; width:2px; height:80px; background:linear-gradient(180deg, #fff, transparent); opacity:.8; transform:rotate(45deg); }
+
+  /* small hint */
+  .hint { position:absolute; bottom:8px; left:12px; color:var(--muted); font-size:12px; z-index:6; pointer-events:none; }
+
+  /* responsive tweaks */
+  @media(max-width:420px){
+    .heart-wrap{width:200px;height:200px}
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="glitch" id="glitchTop" data-text="INTRUSIÓN DETECTADA: ACCESO NO AUTORIZADO">INTRUSIÓN DETECTADA: ACCESO NO AUTORIZADO</div>
+
+    <div class="stage" id="stage">
+      <div class="heart-wrap" id="heartWrap" aria-hidden="false">
+        <!-- SVG heart with dynamic rect fill (mask) -->
+        <svg class="heart-svg" id="heartSVG" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corazón interactivo">
+          <defs>
+            <clipPath id="heartClip">
+              <!-- Heart path as clip -->
+              <path id="heartPath" d="M100 180 L88 168 C45 128 20 100 20 70 C20 46 38 30 60 30 C78 30 92 38 100 52 C108 38 122 30 140 30 C162 30 180 46 180 70 C180 100 155 128 112 168 Z"/>
+            </clipPath>
+            <!-- gradient for internal fill -->
+            <linearGradient id="fillGrad" x1="0" x2="0" y1="1" y2="0">
+              <stop offset="0%" stop-color="#ff2a6d"/>
+              <stop offset="100%" stop-color="#ffb3c6"/>
+            </linearGradient>
+          </defs>
+
+          <!-- outline shadow -->
+          <path d="M100 180 L88 168 C45 128 20 100 20 70 C20 46 38 30 60 30 C78 30 92 38 100 52 C108 38 122 30 140 30 C162 30 180 46 180 70 C180 100 155 128 112 168 Z"
+                fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+
+          <!-- filled group clipped by rectangle (we'll change rect.y & height from JS) -->
+          <g id="filledGroup" clip-path="url(#heartClip)">
+            <rect id="fillRect" x="0" y="200" width="200" height="0" fill="url(#fillGrad)"></rect>
+          </g>
+
+          <!-- subtle glossy overlay -->
+          <path d="M100 180 L88 168 C45 128 20 100 20 70 C20 46 38 30 60 30 C78 30 92 38 100 52 C108 38 122 30 140 30 C162 30 180 46 180 70 C180 100 155 128 112 168 Z"
+                fill="rgba(255,255,255,0.03)"/>
+
+        </svg>
+
+        <!-- particles container sits above -->
+        <div class="particles-layer" id="particlesLayer" aria-hidden="true"></div>
+      </div>
+
+      <div class="hint">Mantén pulsado el corazón para llenarlo — haz click fuera para lanzar mensajes</div>
+
+      <!-- Galaxy layers -->
+      <div class="stars" id="stars"></div>
+      <div class="shooting-stars" id="shootingStars"></div>
+
+    </div>
+  </div>
+
+  <!-- audio (set MUSIC_SRC below in script or replace here) -->
+  <audio id="bgMusic" src="song/song/Lana Del Rey-Diet Mountain Dew (The Flight Demo-lyrics) [1nPi_r5z_Mk].mp3" loop preload="auto"></audio>
+
+<script>
+/* ---------------- CONFIG ---------------- */
+const REDIRECT_URL = 'proyectos/particulas.html';    // <- cambia aquí la página a abrir cuando se llene
+const MUSIC_SRC = '';                  // <- pon aquí la ruta a tu mp3 o deja vacío
+const MESSAGE_POOL = ["Te amo ❤️","Siempre tú","Eres mi universo","No pares ✨","Recuerda sonreír","Corazón +1","Código: 42xX"];
+const FILL_RATE = 0.55;   // unidades por segundo (0..1 scale mapped to pixels)
+const DECAY_RATE = 0.5;   // decay per second when release (set 0 to keep)
+const PARTICLES_ON_HOLD = 80; // particles per second while holding
+/* -------------- END CONFIG -------------- */
+
+const music = document.getElementById('bgMusic');
+if (MUSIC_SRC) music.src = MUSIC_SRC;
+
+const heartWrap = document.getElementById('heartWrap');
+const heartSVG = document.getElementById('heartSVG');
+const fillRect = document.getElementById('fillRect');
+const particlesLayer = document.getElementById('particlesLayer');
+const particlesLayerRect = particlesLayer.getBoundingClientRect();
+const particles = [];
+const msgParticles = [];
+
+let progress = 0; // 0..1
+let isHolding = false;
+let lastTimestamp = performance.now();
+let accumulator = 0;
+let particleCount = 0;
+let opened = false;
+
+/* Helper */
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* Resize fill mapping: SVG viewBox height = 200 */
+function setFillFromProgress(p){
+  const viewH = 200;
+  const showH = Math.max(0, Math.min(1,p)) * viewH;
+  const y = viewH - showH;
+  fillRect.setAttribute('y', String(y));
+  fillRect.setAttribute('height', String(showH));
+}
+
+/* Play audio on first gesture */
+let userGestureTried = false;
+function tryPlayAudioOnGesture(){
+  if(userGestureTried) return;
+  userGestureTried = true;
+  if (!music.src) return;
+  music.play().catch(()=>{/* autoplay blocked; user will click */});
+}
+
+/* PARTICLE EMISSION:
+   - internal particles (from heart) move outward
+   - message particles are small pills with text, float outward and fade
+*/
+function emitParticleFromHeart(){
+  const hr = heartWrap.getBoundingClientRect();
+  const cx = hr.left + hr.width/2;
+  const cy = hr.top + hr.height/2;
+  const el = document.createElement('div');
+  el.className='particle';
+  el.textContent = '';
+  el.style.left = (cx + rand(-12,12)) + 'px';
+  el.style.top = (cy + rand(-10,10)) + 'px';
+  // visual small dot
+  el.style.padding = '6px';
+  el.style.width = (rand(6,12)) + 'px';
+  el.style.height = el.style.width;
+  el.style.borderRadius = '50%';
+  el.style.background = `hsla(${rand(320,360)},85%,60%,1)`;
+  el.style.fontSize='0px';
+  el.style.transform = `translate(-50%,-50%)`;
+  particlesLayer.appendChild(el);
+
+  const vx = rand(-2.5,2.5);
+  const vy = rand(-5,-1);
+  const life = rand(0.7,1.6);
+  const created = performance.now();
+  particles.push({el,vx,vy,life,created});
+  // also occasionally emit message pill
+  particleCount++;
+  if(particleCount % 12 === 0){
+    emitMessageFromHeart();
+  }
+}
+
+function emitMessageFromHeart(){
+  const hr = heartWrap.getBoundingClientRect();
+  const cx = hr.left + hr.width/2;
+  const cy = hr.top + hr.height/2;
+  const el = document.createElement('div');
+  el.className='particle';
+  el.textContent = choice(MESSAGE_POOL);
+  // style pill
+  el.style.left = (cx + rand(-18,18)) + 'px';
+  el.style.top = (cy + rand(-12,12)) + 'px';
+  el.style.padding = '8px 12px';
+  el.style.borderRadius = '999px';
+  el.style.background = 'linear-gradient(90deg, rgba(255,40,109,0.95), rgba(255,179,198,0.95))';
+  el.style.fontSize = '13px';
+  el.style.fontWeight = '700';
+  el.style.opacity = '1';
+  particlesLayer.appendChild(el);
+
+  const vx = rand(-1.2,1.2);
+  const vy = rand(-4.2,-1.0);
+  const life = rand(1.6,3.2);
+  const created = performance.now();
+  msgParticles.push({el,vx,vy,life,created});
+}
+
+/* Explosion when full */
+function explodeAndRedirect(){
+  // big burst
+  const hr = heartWrap.getBoundingClientRect();
+  const cx = hr.left + hr.width/2;
+  const cy = hr.top + hr.height/2;
+
+  // many small particles
+  for(let i=0;i<160;i++){
+    const el = document.createElement('div');
+    el.className='particle';
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.width = (rand(6,14)) + 'px';
+    el.style.height = el.style.width;
+    el.style.borderRadius = '50%';
+    el.style.background = `hsl(${rand(300,360)},80%,60%)`;
+    el.style.fontSize='0px';
+    el.style.transform='translate(-50%,-50%)';
+    particlesLayer.appendChild(el);
+    const angle = rand(0,Math.PI*2);
+    const speed = rand(2,9);
+    const vx = Math.cos(angle)*speed;
+    const vy = Math.sin(angle)*speed - rand(0,3);
+    const life = rand(0.8,1.8);
+    particles.push({el,vx,vy,life,created:performance.now()});
+  }
+
+  // some message pills outwards
+  for(let i=0;i<26;i++){
+    const el = document.createElement('div');
+    el.className='particle';
+    el.textContent = choice(MESSAGE_POOL);
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.padding = '8px 12px';
+    el.style.borderRadius = '999px';
+    el.style.background = 'linear-gradient(90deg, rgba(255,40,109,0.95), rgba(255,179,198,0.95))';
+    el.style.fontSize = '13px';
+    el.style.fontWeight = '700';
+    particlesLayer.appendChild(el);
+    const angle = rand(0,Math.PI*2);
+    const speed = rand(2,6);
+    const vx = Math.cos(angle)*speed;
+    const vy = Math.sin(angle)*speed - rand(0,1.5);
+    const life = rand(1.4,3.0);
+    msgParticles.push({el,vx,vy,life,created:performance.now()});
+  }
+
+  // redirect after a short delay to show explosion
+  setTimeout(()=> {
+    opened = true;
+    // change behavior if you want a new tab:
+    // window.open(REDIRECT_URL,'_blank');
+    window.location.href = REDIRECT_URL;
+  }, 650);
+}
+
+/* Update loop */
+function update(now){
+  const dt = Math.min((now - lastTimestamp)/1000, 0.05);
+  lastTimestamp = now;
+
+  // fill progress handling
+  if(isHolding){
+    progress += FILL_RATE * dt;
+    if(progress>1) progress=1;
+  } else {
+    // decay if not holding
+    progress -= DECAY_RATE * dt;
+    if(progress<0) progress=0;
+  }
+  setFillFromProgress(progress);
+
+  // particle emission when holding
+  if(isHolding){
+    accumulator += PARTICLES_ON_HOLD * dt;
+    let toEmit = Math.floor(accumulator);
+    if(toEmit > 0){
+      for(let i=0;i<toEmit;i++) emitParticleFromHeart();
+      accumulator -= toEmit;
+    }
+  }
+
+  // update small particles
+  for(let i=particles.length-1;i>=0;i--){
+    const o = particles[i];
+    const age = (now - o.created)/1000;
+    if(age > o.life){
+      o.el.remove();
+      particles.splice(i,1);
+      continue;
+    }
+    // gravity & movement
+    o.vy += 12 * dt;
+    const dx = o.vx;
+    const dy = o.vy;
+    const left = parseFloat(o.el.style.left);
+    const top = parseFloat(o.el.style.top);
+    o.el.style.left = (left + dx) + 'px';
+    o.el.style.top = (top + dy) + 'px';
+    o.el.style.opacity = String(1 - (age / o.life));
+    const scale = 1 - (age / o.life)*0.5;
+    o.el.style.transform = `translate(-50%,-50%) scale(${scale})`;
+  }
+
+  // update message particles
+  for(let i=msgParticles.length-1;i>=0;i--){
+    const m = msgParticles[i];
+    const age = (now - m.created)/1000;
+    if(age > m.life){
+      m.el.remove();
+      msgParticles.splice(i,1);
+      continue;
+    }
+    m.vy += 6 * dt;
+    const left = parseFloat(m.el.style.left);
+    const top = parseFloat(m.el.style.top);
+    m.el.style.left = (left + m.vx) + 'px';
+    m.el.style.top = (top + m.vy) + 'px';
+    m.el.style.opacity = String(1 - (age / m.life));
+    const s = 1 - (age / m.life)*0.25;
+    m.el.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+
+  // toggle heart class
+  if(isHolding) heartSVG.classList.add('filling'); else heartSVG.classList.remove('filling');
+
+  // if reached full and not opened yet, explode
+  if(progress >= 1 && !opened){
+    opened = true;
+    explodeAndRedirect();
+  }
+
+  requestAnimationFrame(update);
+}
+requestAnimationFrame(update);
+
+/* --- Interactions --- */
+let holdTimer = null;
+function startHold(e){
+  e.preventDefault();
+  isHolding = true;
+  tryPlayAudioOnGesture();
+}
+function endHold(e){
+  // note: don't block click outside logic (it will fire separately)
+  isHolding = false;
+  accumulator = 0;
+  // if not full reset quickly
+  if(progress < 1){
+    // reset progress visually after small fade
+    progress = 0;
+    setFillFromProgress(0);
+  }
+}
+heartWrap.addEventListener('mousedown', startHold);
+heartWrap.addEventListener('touchstart', startHold, {passive:false});
+window.addEventListener('mouseup', endHold);
+window.addEventListener('touchend', endHold);
+
+/* click outside heart -> spawn message at click position */
+document.addEventListener('click', (e)=>{
+  // ignore clicks that are inside heartWrap (they trigger hold)
+  if(heartWrap.contains(e.target)) return;
+  // spawn message at click coords
+  const msg = choice(MESSAGE_POOL);
+  const el = document.createElement('div');
+  el.className='particle';
+  el.textContent = msg;
+  el.style.left = (e.clientX) + 'px';
+  el.style.top = (e.clientY) + 'px';
+  el.style.padding = '8px 12px';
+  el.style.borderRadius = '999px';
+  el.style.background = 'linear-gradient(90deg, rgba(255,40,109,0.95), rgba(255,179,198,0.95))';
+  el.style.fontSize = '13px';
+  el.style.fontWeight = '700';
+  particlesLayer.appendChild(el);
+  const vx = rand(-1.2,1.2);
+  const vy = rand(-3,-1);
+  const life = rand(1.2,2.6);
+  msgParticles.push({el,vx,vy,life,created:performance.now()});
+});
+
+/* --- Galaxy visuals: stars & shooting stars --- */
+const starsContainer = document.getElementById('stars');
+for(let i=0;i<160;i++){
+  const s = document.createElement('div');
+  s.className='star';
+  s.style.left = (Math.random()*100) + 'vw';
+  s.style.top = (Math.random()*100) + 'vh';
+  s.style.opacity = (0.2 + Math.random()*0.9).toString();
+  s.style.width = s.style.height = (1 + Math.random()*2) + 'px';
+  s.style.animationDuration = (1 + Math.random()*3) + 's';
+  // subtle horizontal parallax movement
+  s.animate([{transform:'translateY(0)'},{transform:`translateY(${5 + Math.random()*30}px)`}], {duration: (8000 + Math.random()*12000), iterations: Infinity, direction:'alternate'});
+  starsContainer.appendChild(s);
+}
+
+const shootingStars = document.getElementById('shootingStars');
+function createShooting(){
+  const s = document.createElement('div');
+  s.className='shooting-star';
+  s.style.left = (-10 + Math.random()*110) + 'vw';
+  s.style.top = (Math.random()*40) + 'vh';
+  s.style.opacity = (0.5 + Math.random()*0.6);
+  s.style.transform = `rotate(${20 + Math.random()*40}deg)`;
+  shootingStars.appendChild(s);
+  // animate using CSS transform
+  s.animate([
+    { transform: s.style.transform + ' translate(-20vw,-20vh)', opacity: 1 },
+    { transform: s.style.transform + ' translate(120vw,120vh)', opacity: 0 }
+  ], { duration: 1800 + Math.random()*1400, easing: 'linear' });
+  setTimeout(()=> s.remove(), 3200);
+}
+setInterval(createShooting, 900);
+
+/* Accessibility: start hold with keyboard (space) */
+window.addEventListener('keydown', (e)=>{
+  if(e.code === 'Space') {
+    e.preventDefault();
+    startHold(e);
+  }
+});
+window.addEventListener('keyup', (e)=>{
+  if(e.code === 'Space') {
+    e.preventDefault();
+    endHold(e);
+  }
+});
+
+</script>
+</body>
+</html>

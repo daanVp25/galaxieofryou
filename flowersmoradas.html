@@ -1,0 +1,498 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="data:image/svg+xml,
+    <svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22>
+      <text y=%22.9em%22 font-size=%2290%22>🐻</text>
+    </svg>">
+  <title>FLOR ENCERRADA🌷</title>
+  <style>
+    /* 🌙 Fondo general */
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0b0e1a 0%, #05070e 80%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+      font-family: "Poppins", sans-serif;
+    }
+
+    /* 🌌 Ventana con estrellas */
+    .window {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 500px;
+      height: 250px;
+      border: 8px solid #2b2b4b;
+      border-radius: 20px;
+      background: linear-gradient(to bottom, #0b1536 0%, #1a1f3f 100%);
+      box-shadow: 0 0 40px rgba(0,0,50,0.7);
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    /* 📘 NUEVO: Marco decorativo de la ventana */
+    .window::before {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      border: 12px solid #3c3c5c;
+      border-radius: 30px;
+      box-shadow:
+        inset 0 0 20px rgba(255,255,255,0.05),
+        0 0 40px rgba(0,0,0,0.6);
+      z-index: -1;
+    }
+
+    /* ✨ Estrellas animadas */
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: twinkle 2s infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    /* 🌙 Luna */
+    .moon {
+      position: absolute;
+      top: 40px;
+      right: 60px;
+      width: 70px;
+      height: 70px;
+      background: radial-gradient(circle at 30% 30%, #fff 60%, #e0e0ff 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 60px rgba(255,255,255,0.6);
+    }
+
+    /* 🏠 Habitación y piso */
+    .room {
+      position: absolute;
+      bottom: 120px;
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(to top, #181820 0%, #252530 80%);
+      box-shadow: inset 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 1;
+    }
+    .floor {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(120deg, #2a2a38, #1d1d28);
+      box-shadow: inset 0 10px 20px rgba(0,0,0,0.6);
+      z-index: 2;
+    }
+
+    /* 🪞 Mesa */
+    .table {
+      position: absolute;
+      /* 📘 Cambié alignación vertical para centrar mejor y dar distancia */
+      bottom: 150px; /* antes 120px */
+      left: 50%;
+      transform: translateX(-50%) perspective(600px) rotateX(20deg) scale(0.9);
+      width: 480px;
+      height: 70px;
+      background: linear-gradient(120deg, #3b2f2f, #4d3d3d);
+      border-radius: 10px;
+      box-shadow:
+        inset 0 5px 10px rgba(255,255,255,0.1),
+        0 15px 20px rgba(0,0,0,0.5);
+      z-index: 3;
+    }
+
+    /* 🌷 Flor dentro del florero */
+    .container {
+      position: absolute;
+      /* 📘 Subí un poco para dar efecto de estar “encima” del centro */
+      bottom: 210px; /* antes 180px */
+      left: 50%;
+      transform: translateX(-50%) scale(0.85); /* 📘 alejé un poco */
+      z-index: 4;
+    }
+
+    .glass {
+      height: 350px;
+      width: 200px;
+      background: rgba(18, 33, 57, 0.4);
+      border-radius: 300px 300px 0px 0px;
+      backdrop-filter: blur(3px);
+      border: 2px solid rgba(200,200,255,0.3);
+      box-shadow: 0 0 50px rgba(100, 150, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .shine {
+      width: 12px;
+      height: 140px;
+      background: white;
+      opacity: 0.15;
+      position: absolute;
+      left: 85%;
+      top: 80px;
+      border-radius: 100px;
+    }
+
+    /* 🌷 Tulipán */
+    .petals > div {
+      position: absolute;
+      background: linear-gradient(180deg, #b84cff 0%, #6a1cbf 100%);
+      width: 40px;
+      height: 90px;
+      top: 55px;
+      border-radius: 20px 20px 60px 60px;
+      box-shadow: 0px 0px 35px #d49aff;
+      transition: all 0.5s ease-out;
+    }
+    .petals > div:nth-child(1) {
+      left: 85px;
+      top: 60px;
+    }
+    .petals > div:nth-child(2) {
+      left: 65px;
+      transform: rotate(-10deg);
+    }
+    .petals > div:nth-child(3) {
+      left: 105px;
+      transform: rotate(10deg);
+    }
+
+    .leaves > div:nth-child(1) {
+      position: absolute;
+      width: 6px;
+      height: 210px;
+      background: #054c05;
+      top: 95px;
+      left: 100px;
+      border-radius: 0 0 100px 100px;
+    }
+    .leaves > div:nth-child(2) {
+      position: absolute;
+      width: 30px;
+      height: 50px;
+      border-radius: 5px 40px 20px 40px;
+      background: #066406;
+      top: 180px;
+      left: 80px;
+      transform: rotate(-30deg);
+    }
+    .leaves > div:nth-child(3) {
+      position: absolute;
+      width: 30px;
+      height: 50px;
+      border-radius: 40px 5px 40px 20px;
+      background: #066406;
+      top: 150px;
+      left: 95px;
+      transform: rotate(30deg);
+    }
+
+    /* 🌸 Pétalos cayendo desde el tulipán */
+    .falling-petal {
+      position: absolute;
+      width: 22px;
+      height: 35px;
+      background: linear-gradient(180deg, #c57cff 0%, #6b1bbf 100%);
+      border-radius: 40px 40px 60px 60px;
+      opacity: 0.9;
+      box-shadow: 0 0 20px rgba(200,150,255,0.6);
+      animation: fall 10s linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      80% {
+        transform: translateY(300px) rotate(200deg);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(380px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes tulipOpen {
+      100% { transform: rotate(5deg) scale(1.02); }
+    }
+    /* 💫 Brillo mágico alrededor del tulipán */
+.glow {
+  position: absolute;
+  width: 260px;
+  height: 400px;
+  bottom: 160px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 200px 200px 0 0;
+  background: radial-gradient(circle at center, rgba(190,100,255,0.3) 0%, rgba(120,0,255,0.05) 70%, transparent 100%);
+  filter: blur(20px);
+  animation: glowPulse 3s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+/* 🌸 Emojis o mensajes flotantes */
+.emoji {
+  position: absolute;
+  font-size: 28px;
+  animation: floatUp 2.5s ease-out forwards;
+  pointer-events: none;
+  opacity: 0.9;
+  user-select: none;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  70% { transform: translateY(-80px) scale(1.3); opacity: 0.9; }
+  100% { transform: translateY(-150px) scale(0.8); opacity: 0; }
+}
+.message {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    padding: 10px 20px;
+    border-radius: 12px;
+    color: #0f0;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    white-space: normal;
+    animation: fadeInUp 7s ease forwards;
+    z-index: 3;
+  }
+.hacker-text {
+    font-size: 1rem;
+    text-shadow: 0 0 5px #0f0, 0 0 10px #0f0;
+  }
+
+  @keyframes fadeInUp {
+    0% { opacity: 0; transform: translate(-50%, 20px); }
+    100% { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .return-btn {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, rgba(255,100,200,0.25), rgba(0,200,255,0.25));
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 15px rgba(255,150,255,0.6);
+  transition: all 0.4s ease;
+  z-index: 9999;
+  animation: floaty 3s ease-in-out infinite;
+  backdrop-filter: blur(4px);
+}
+
+.return-btn:hover {
+  background: linear-gradient(135deg, #ff00cc, #00ccff);
+  box-shadow: 0 0 30px #ff99ff, 0 0 50px #00ffff;
+  transform: scale(1.12);
+  text-shadow: 0 0 8px #fff;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+  /* ✨ Giro */
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  </style>
+</head>
+<body>
+<!-- 🎵 Música -->
+<audio id="music" src="song/Morat - Maldita Costumbre (Letra) [T-fevZ9oSos].mp3"></audio>
+<!-- 🌌 Ventana estrellada -->
+<div class="window">
+  <div class="moon"></div>
+  <!-- Mensaje flotante -->
+  <div class="message" id="message1">
+    <div class="hacker-text">Es divertido hacerte estos detalles🐻...</div>
+  </div>
+  <script>
+    for (let i = 0; i < 50; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.width = star.style.height = Math.random() * 3 + "px";
+      star.style.top = Math.random() * 250 + "px";
+      star.style.left = Math.random() * 500 + "px";
+      star.style.animationDelay = Math.random() * 2 + "s";
+      document.querySelector(".window").appendChild(star);
+    }
+  </script>
+</div>
+
+<!-- 🏠 Habitación -->
+<div class="room"></div>
+<div class="floor"></div>
+
+<!-- 🪞 Mesa -->
+<div class="table"></div>
+<!-- 💫 Brillo mágico -->
+<div class="glow"></div>
+
+<!-- 🌷 Flor -->
+<div class="container">
+    
+  <div class="glass">
+    <div class="shine"></div>
+    <div class="leaves">
+      <div></div><div></div><div></div>
+    </div>
+    <div class="petals" id="petals">
+      <div></div><div></div><div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 🌸 Pétalos cayendo -->
+<script>
+  const petalsContainer = document.getElementById("petals");
+  for (let i = 0; i < 10; i++) {
+    const petal = document.createElement("div");
+    petal.className = "falling-petal";
+    petal.style.left = 90 + Math.random() * 40 + "px";
+    petal.style.top = 80 + Math.random() * 40 + "px";
+    petal.style.animationDelay = Math.random() * 7 + "s";
+    petalsContainer.appendChild(petal);
+  }
+  const music = document.getElementById("music");
+let hasPlayed = false;
+
+// Al hacer click en cualquier parte
+document.body.addEventListener("click", function(e) {
+  // 🎵 Inicia la música solo una vez
+  if (!hasPlayed) {
+    music.play();
+    hasPlayed = true;
+  }
+
+  // 🌸 Lista de emojis o mensajes
+  const items = ["🌷","🌷", "💜", "✨", "🌙", "💫","🌷", "💜", "🌼", "“Noche mágica”", "“Brilla bonito” ", "Feliz dia de las flores moradas"];
+  const item = items[Math.floor(Math.random() * items.length)];
+
+  // Crear el elemento flotante
+  const el = document.createElement("div");
+  el.className = "emoji";
+  el.innerHTML = item;
+  el.style.left = e.pageX + "px";
+  el.style.top = e.pageY + "px";
+  el.style.color = "#cfaaff";
+  el.style.fontWeight = "bold";
+
+  document.body.appendChild(el);
+
+  // Eliminarlo luego de que termine la animación
+  setTimeout(() => el.remove(), 2500);
+});
+/***********************
+   * EFECTO GLITCH SUPERIOR
+   ***********************/
+  const hackerLetters = "01!@#$%^&*()_+-=[]{}|;:,.<>?/";
+  const HACKER_ITERATIONS = 5;
+  const HACKER_FRAME_MS = 40;
+  const HACKER_REPEAT_MS = 10000;
+
+  function hackerEffect(element, finalText, iterations = HACKER_ITERATIONS, frameMs = HACKER_FRAME_MS) {
+    let iteration = 0;
+    const step = 1 / iterations;
+
+    const interval = setInterval(() => {
+      element.textContent = finalText
+        .split('')
+        .map((letter, index) => {
+          if (index < iteration || letter === ' ') {
+            return finalText[index];
+          }
+          return hackerLetters[Math.floor(Math.random() * hackerLetters.length)];
+        })
+        .join('');
+
+      if (iteration >= finalText.length) {
+        clearInterval(interval);
+        element.classList.add("complete");
+      }
+      iteration += step;
+    }, frameMs);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const hackerElement = document.querySelector("#message1 .hacker-text");
+    if (!hackerElement) return;
+    const finalText = hackerElement.textContent;
+
+    function loopGlitch() {
+      hackerElement.classList.remove("complete");
+      hackerEffect(hackerElement, finalText);
+    }
+
+    // ejecución inicial
+    loopGlitch();
+
+    // repetir
+    setInterval(loopGlitch, HACKER_REPEAT_MS);
+  });
+</script>
+ <!-- 🔮 Botón de retorno -->
+<a href="index.html" class="return-btn" id="btnReturn">⟵ Volver al Universo</a>
+<audio id="warpSound" preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_41a68b2b14.mp3" type="audio/mpeg">
+</audio>
+<script>
+const btnReturn = document.getElementById("btnReturn");
+const warpSound = document.getElementById("warpSound");
+
+btnReturn.addEventListener("click", (event) => {
+  event.preventDefault(); // evita que cambie de página de inmediato
+  warpSound.currentTime = 0;
+  warpSound.volume = 0.4;
+  warpSound.play();
+
+  // ✨ animación de brillo y salto galáctico
+  btnReturn.style.boxShadow = "0 0 40px #fff, 0 0 80px #ff00ff";
+  btnReturn.style.transform = "scale(1.3)";
+  btnReturn.style.transition = "all 0.4s ease";
+
+  // después del sonido, regresa a la página principal
+  setTimeout(() => {
+    window.location.href = btnReturn.href;
+  }, 800); // 0.8 segundos para que suene antes de cambiar
+});
+</script>
+
+</body>
+</html>

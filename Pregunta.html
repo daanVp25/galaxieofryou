@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Can I be your boyfriend?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+   <link rel="icon" href="data:image/svg+xml,
+    <svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22>
+      <text y=%22.9em%22 font-size=%2290%22>🐻</text>
+    </svg>">
+  <style>
+    /* Contenedor para los corazones de fondo */
+.hearts-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1; /* siempre detrás del contenido */
+}
+
+/* Cada corazón */
+.heart-shape {
+  position: absolute;
+  color: #e62e5d;
+  font-size: 24px;
+  opacity: 0.6; /* se notan, pero no saturan */
+  animation: floatHearts 8s linear infinite;
+}
+
+/* Animación de subida */
+@keyframes floatHearts {
+  0% {
+    transform: translateY(100vh) scale(0.8);
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10vh) scale(1.2);
+    opacity: 0.7;
+  }
+}
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Pacifico&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .animated-gradient {
+      background: linear-gradient(270deg, #ff9a9e, #fad0c4, #fad0c4, #ff9a9e);
+      background-size: 400% 400%;
+      animation: gradientAnimation 15s ease infinite;
+    }
+    @keyframes gradientAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card {
+      backdrop-filter: blur(10px);
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px; /* 👈 separación fija entre botones */
+  position: relative;
+}
+
+#yesBtn, #noBtn {
+  padding: 10px 20px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#yesBtn {
+  background-color: #ff4d6d;
+  color: white;
+}
+
+/* 🔹 Posición inicial del botón "No" */
+#noBtn {
+  background-color: #ccc;
+  color: black;
+  position: absolute;
+  top: 0;
+  left: 120px; /* 👈 Esto asegura que salga al lado del "Sí" */
+}
+
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 9999;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #f00;
+      opacity: 0;
+      animation: fall 3s forwards;
+      border-radius: 50%;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-100px) rotateZ(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotateZ(720deg);
+        opacity: 0;
+      }
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      animation: blink-caret 0.75s step-end infinite;
+      color: white;
+    }
+    @keyframes blink-caret {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .sobre {
+      background: #feeef3;
+      width: 300px;
+      height: 180px;
+      position: relative;
+      cursor: pointer;
+    }
+    .triangulo {
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 95px solid #fbbbce;
+      transition: transform .75s;
+      transform-origin: top;
+    }
+    .abrir { transform: rotatex(180deg); }
+    .triangulo2 {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-bottom: 95px solid #feeef3;
+    }
+    .triangulo3 {
+      position: absolute;
+      top: 180px;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 90px solid transparent;
+      border-right: 90px solid transparent;
+      border-top: 143px solid #fcccda;
+      transform: rotate(-90deg);
+      transform-origin: top left;
+    }
+    .triangulo4 {
+      position: absolute;
+      top: 180px;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-left: 90px solid transparent;
+      border-right: 90px solid transparent;
+      border-top: 143px solid #fcccda;
+      transform: rotate(90deg);
+      transform-origin: top right;
+    }
+
+    .heart {
+      width: 150px;
+      height: 150px;
+      background-color: #e62e5d;
+      position: absolute;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-45deg);
+      transition: all 0.7s ease-in-out;
+      opacity: 0;
+      z-index: -1;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      background-color: #e62e5d;
+      border-radius: 50%;
+    }
+    .heart::before { top: -75px; left: 0; }
+    .heart::after { top: 0; left: 75px; }
+
+    .heart-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      width: 120%;
+      z-index: 1;
+    }
+
+    .particle {
+    position: absolute;
+    pointer-events: none;
+    animation: pop 0.2s ease-out, float 1.5s forwards ease-out, spin 1.5s linear;
+  }
+
+  /* ✨ Efecto inicial de zoom */
+  @keyframes pop {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+  }
+
+  /* ✨ Movimiento hacia afuera */
+  @keyframes float {
+    to {
+      transform: translate(var(--x), var(--y)) scale(0.8);
+      opacity: 0;
+    }
+  }
+.return-btn {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, rgba(255,100,200,0.25), rgba(0,200,255,0.25));
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 15px rgba(255,150,255,0.6);
+  transition: all 0.4s ease;
+  z-index: 9999;
+  animation: floaty 3s ease-in-out infinite;
+  backdrop-filter: blur(4px);
+}
+
+.return-btn:hover {
+  background: linear-gradient(135deg, #ff00cc, #00ccff);
+  box-shadow: 0 0 30px #ff99ff, 0 0 50px #00ffff;
+  transform: scale(1.12);
+  text-shadow: 0 0 8px #fff;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+  /* ✨ Giro */
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen animated-gradient text-gray-800 p-4">
+    <!-- Corazones flotando de fondo -->
+<div class="hearts-background" id="heartsBackground"></div>
+
+    <!-- 🎵 Música de fondo -->
+  <audio id="bgMusic" preload="auto">
+      <source src="song/Tipling Rock - Staring (Subtitulado al Ingles y Español) - 𝒎𝒆𝒍𝒂𝒏𝒄𝒉𝒐𝒍𝒚..mp3" type="audio/mpeg">
+      Tu navegador no soporta audio.
+  </audio>
+
+
+
+  <div id="proposalCard" class="card rounded-2xl p-8 md:p-12 text-center max-w-md w-full relative">
+    <h1 id="proposalHeading" class="text-4xl md:text-3xl font-pacifico text-white mb-8 drop-shadow-lg">
+      <span id="typedText"></span><span class="typewriter-cursor">_</span>
+    </h1>
+
+    <div class="flex flex-col sm:flex-row justify-center items-center gap-6">
+      <button id="yesButton" class="btn-yes bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg flex items-center justify-center transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-300">
+        <i class="fas fa-heart mr-2"></i> Si, ya sabia
+      </button>
+      <button id="noButton" class="btn-no bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300">
+        Es joda verdad?
+      </button>
+    </div>
+  </div>
+
+  <div id="confettiContainer" class="confetti-container"></div>
+
+  <div id="letterContainer" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+    <button id="closeLetterButton" class="absolute top-4 right-6 text-white text-5xl font-bold hover:text-gray-300">×</button>
+    <div class="sobre">
+      <div class="triangulo"></div>
+      <div class="heart">
+        <div class="heart-text">Te quiero mucho ❤</div>
+      </div>
+      <div class="triangulo2"></div>
+      <div class="triangulo3"></div>
+      <div class="triangulo4"></div>
+    </div>
+  </div>
+
+  <script>
+    const yesButton = document.getElementById('yesButton');
+    const noButton = document.getElementById('noButton');
+    const proposalCard = document.getElementById('proposalCard');
+    const confettiContainer = document.getElementById('confettiContainer');
+    const typedTextElement = document.getElementById('typedText');
+    const letterContainer = document.getElementById('letterContainer');
+    const closeLetterButton = document.getElementById('closeLetterButton');
+    const triangulo = document.querySelector('.triangulo');
+    const heart = document.querySelector('.heart');
+
+    const textToType = "Creo que ya sabes que me Gustas Demasiado o no le eche mas ganas?....🙃";
+    let currentTextIndex = 0;
+    const typingDelay = 150;
+
+    const noButtonMessages = [
+        "No 🙃",
+  "¿En Serio? 😱",
+  "wey no sabia de eso🤔",
+  "Pense que era porque te agradaba😉",
+  "Hay cosita🥺",
+  "¿De verdad de verdad? 😢",
+  "Dejame pensarlo bien 🤔",
+  "awww negrito, enserio? 🥺",
+  "Neta enserio? 😍",
+  "AJAJAJAJ me haces reir 😇",
+  "ahhh eran mis besos verdad? 😘",
+  "¿Seguro que fue por eso 🧐",
+  "oh eran los abrazos que te di 🫂",
+  "¡No digas mamadas toño😄",
+  "Entonces fue por mi? 🐻"
+    ];
+    let noMessageIndex = 0;
+
+    function typewriterEffect() {
+      if (currentTextIndex < textToType.length) {
+        typedTextElement.textContent += textToType.charAt(currentTextIndex);
+        currentTextIndex++;
+        setTimeout(typewriterEffect, typingDelay);
+      }
+    }
+
+    function moveNoButton() {
+      const cardRect = proposalCard.getBoundingClientRect();
+      const buttonRect = noButton.getBoundingClientRect();
+      const maxX = cardRect.width - buttonRect.width - 20;
+      const maxY = cardRect.height - buttonRect.height - 20;
+
+      noButton.style.left = `${Math.random() * maxX}px`;
+      noButton.style.top = `${Math.random() * maxY}px`;
+
+      noMessageIndex = (noMessageIndex + 1) % noButtonMessages.length;
+      noButton.textContent = noButtonMessages[noMessageIndex];
+    }
+
+    function createConfetti() {
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#ffa500', '#800080'];
+      for (let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = `${Math.random() * 100}vw`;
+        confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+        confetti.style.animationDuration = `${2 + Math.random() * 3}s`;
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.transform = `scale(${0.8 + Math.random() * 1.5})`;
+        confettiContainer.appendChild(confetti);
+        confetti.addEventListener('animationend', () => confetti.remove());
+      }
+    }
+
+    function openLetter() {
+      triangulo.classList.add('abrir');
+      setTimeout(() => {
+        heart.style.top = '-90px';
+        heart.style.opacity = '1';
+        heart.style.zIndex = '10';
+      }, 500);
+    }
+
+    function closeLetter() {
+      triangulo.classList.remove('abrir');
+      heart.style.top = '75px';
+      heart.style.opacity = '0';
+      heart.style.zIndex = '-1';
+    }
+
+    yesButton.addEventListener('click', () => {
+  window.location.href = "corazonpalpitante.html"; 
+});
+
+
+    noButton.addEventListener('mouseover', moveNoButton);
+    noButton.addEventListener('click', () => {
+  moveNoButton(); // primero se mueve
+  window.location.href = "Si supieras Amor.html"; // pero igual lo manda al otro index
+});
+
+
+    closeLetterButton.addEventListener('click', () => {
+      letterContainer.classList.add('hidden');
+      proposalCard.style.display = 'block';
+      closeLetter();
+    });
+
+    window.addEventListener('load', () => {
+      noButton.style.position = 'absolute';
+      noButton.style.left = '200px';
+      noButton.style.top = '100px';
+      typewriterEffect();
+    });
+
+    function crearParticulas(x, y) {
+  const mensajes = ["❤️", "💖", "💕", "🐻", "💘", "💞", "🐻", "🐻", "💞", "🐻", "💘", "🐻", "🐻", "💘", "💞"];
+  
+  for (let i = 0; i < 10; i++) {
+    const particle = document.createElement("div");
+    particle.className = "particle";
+    particle.textContent = mensajes[Math.floor(Math.random() * mensajes.length)];
+    document.body.appendChild(particle);
+
+    // 📌 posición inicial
+    particle.style.left = x + "px";
+    particle.style.top = y + "px";
+
+    // 📌 tamaño aleatorio
+    particle.style.fontSize = 16 + Math.random() * 20 + "px";
+
+    // 📌 duración aleatoria
+    const duracion = 1 + Math.random() * 1.5;
+    particle.style.animationDuration = `0.2s, ${duracion}s, ${duracion}s`;
+
+    // 📌 dirección aleatoria
+    const angle = Math.random() * 2 * Math.PI;
+    const distance = 80 + Math.random() * 50;
+    const offsetX = Math.cos(angle) * distance + "px";
+    const offsetY = Math.sin(angle) * distance + "px";
+
+    particle.style.setProperty("--x", offsetX);
+    particle.style.setProperty("--y", offsetY);
+
+    // 📌 eliminar partícula después de la animación
+    setTimeout(() => particle.remove(), (duracion + 0.2) * 1000);
+  }
+}
+
+// Escuchar clicks en toda la página excepto en la tarjeta y la carta
+document.addEventListener("click", (event) => {
+  if (event.target.closest('#proposalCard') || event.target.closest('#letterContainer')) {
+    return;
+  }
+  crearParticulas(event.clientX, event.clientY);
+});
+
+
+    // Crear corazones flotando de fondo
+function createFloatingHearts() {
+  const container = document.getElementById("heartsBackground");
+  const heartCount = 20; // cantidad de corazones en pantalla
+
+  for (let i = 0; i < heartCount; i++) {
+    const heart = document.createElement("i");
+    heart.classList.add("fas", "fa-heart", "heart-shape");
+    heart.style.left = `${Math.random() * 100}vw`; // posición horizontal aleatoria
+    heart.style.fontSize = `${20 + Math.random() * 40}px`; // tamaño variable
+    heart.style.animationDuration = `${6 + Math.random() * 6}s`; // velocidad distinta
+    container.appendChild(heart);
+
+    // Cuando termine la animación, reinicia
+    heart.addEventListener("animationend", () => {
+      heart.style.left = `${Math.random() * 100}vw`;
+      heart.style.fontSize = `${20 + Math.random() * 40}px`;
+      heart.style.animationDuration = `${6 + Math.random() * 6}s`;
+      heart.style.animationName = "none"; // reinicia
+      void heart.offsetWidth; // hack para reiniciar animación
+      heart.style.animationName = "floatHearts";
+    });
+  }
+}
+  // Música: forzar reproducción al primer clic
+    const bgMusic = document.getElementById("bgMusic");
+
+   document.addEventListener("click", () => {
+  if (bgMusic.paused) {
+    bgMusic.play().catch(err => console.log("Autoplay bloqueado:", err));
+  }
+}, { once: true }); // se ejecuta solo una vez
+
+
+// Activar corazones al cargar la página
+window.addEventListener("load", createFloatingHearts);
+
+  </script>
+  <!-- 🔮 Botón de retorno -->
+<a href="index.html" class="return-btn" id="btnReturn">⟵ Volver al Universo</a>
+<audio id="warpSound" preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_41a68b2b14.mp3" type="audio/mpeg">
+</audio>
+<script>
+const btnReturn = document.getElementById("btnReturn");
+const warpSound = document.getElementById("warpSound");
+
+btnReturn.addEventListener("click", (event) => {
+  event.preventDefault(); // evita que cambie de página de inmediato
+  warpSound.currentTime = 0;
+  warpSound.volume = 0.4;
+  warpSound.play();
+
+  // ✨ animación de brillo y salto galáctico
+  btnReturn.style.boxShadow = "0 0 40px #fff, 0 0 80px #ff00ff";
+  btnReturn.style.transform = "scale(1.3)";
+  btnReturn.style.transition = "all 0.4s ease";
+
+  // después del sonido, regresa a la página principal
+  setTimeout(() => {
+    window.location.href = btnReturn.href;
+  }, 800); // 0.8 segundos para que suene antes de cambiar
+});
+</script>
+</body>
+</html>

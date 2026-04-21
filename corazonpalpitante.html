@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,
+    &lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;
+      &lt;text y=%22.9em%22 font-size=%2290%22&gt;🐻&lt;/text&gt;
+    &lt;/svg&gt;">
+  <title>Perdon si sale mal❤️</title>
+  <style>
+    :root{
+      --bg:#0b0b0f;
+      --card:#0f1720;
+      --accent:#ff477e;
+      --accent-2:#ffd36e;
+      --muted:#9aa4b2;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      height:100%;
+      overflow: hidden;
+      
+      display:flex;
+      align-items:center;
+      justify-content:center
+    }
+    .wrap{
+      width:100%;
+      max-width:none;
+      padding:0;
+      height: 100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+    }
+
+    /* TOP hacked/glitch message */
+    .top-msg {
+      position:relative;
+      width:100%;
+      max-width:720px;
+      text-align:center;
+      pointer-events:none;
+      margin-bottom:6px;
+    }
+    .glitch {
+      font-family: "Courier New", monospace;
+      font-size:20px;
+      letter-spacing:1px;
+      display:inline-block;
+      position:relative;
+      color:#cfe8ff;
+      text-transform:uppercase;
+    }
+    /* two extra layers for glitch */
+    .glitch::before,
+    .glitch::after{
+      content: attr(data-text);
+      position:absolute;
+      left:0; top:0;
+      width:100%;
+      clip:rect(0,9999px,0,0); /* will be animated */
+    }
+    .glitch::before{
+      color:#ff7ab6;
+      z-index:2;
+      animation:glitchTop 2s infinite linear alternate-reverse;
+    }
+    .glitch::after{
+      color:#7de0ff;
+      z-index:1;
+      animation:glitchBottom 2.3s infinite linear alternate-reverse;
+    }
+    @keyframes glitchTop{
+      0%{clip:rect(0,9999px,0,0); transform:translate(-0.5px, -0.5px)}
+      10%{clip:rect(2px,9999px,14px,0); transform:translate(1px, -1px)}
+      20%{clip:rect(8px,9999px,30px,0); transform:translate(-1px, 0.5px)}
+      30%{clip:rect(4px,9999px,8px,0); transform:translate(0.5px, 1px)}
+      40%{clip:rect(12px,9999px,26px,0); transform:translate(-1px, -1px)}
+      60%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      100%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+    }
+    @keyframes glitchBottom{
+      0%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      10%{clip:rect(6px,9999px,20px,0); transform:translate(1px, 1px)}
+      20%{clip:rect(2px,9999px,12px,0); transform:translate(-2px, -1px)}
+      30%{clip:rect(10px,9999px,28px,0); transform:translate(1px, 0.5px)}
+      50%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      100%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+    }
+
+    /* Card / stage */
+    
+    .stage {
+      width: 100vw;
+      height:100vh;
+      max-width:none;
+      max-height:none;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));
+      border-radius:0px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.6);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative; 
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    /* Heart container */
+    .heart-wrap {
+      width:220px; 
+      height:220px; 
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+
+    /* SVG heart */
+    .heart {
+      width:180px;height:180px;cursor:pointer; touch-action:manipulation;
+      filter:drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+      pointer-events:auto;
+      /* idle pulsing */
+      animation:idlePulse 1600ms ease-in-out infinite;
+      transform-origin:center;
+    }
+    .heart.filling { animation:fillPulse 600ms ease-in-out infinite; }
+
+    @keyframes idlePulse {
+      0%{transform:scale(1)}
+      50%{transform:scale(1.05)}
+      100%{transform:scale(1)}
+    }
+    @keyframes fillPulse {
+      0%{transform:scale(1.05)}
+      50%{transform:scale(1.12)}
+      100%{transform:scale(1.05)}
+    }
+
+    /* Progress indicator (hidden) - visually we'll use SVG mask */
+    .status {
+      position:absolute;
+       bottom:18px; 
+       width:70%; 
+       text-align:center;
+        font-size:14px;
+         color:var(--muted)
+    }
+
+    /* canvas overlay for particles/messages */
+    canvas.particles {
+      position:absolute; 
+      left:0;
+       top:0;
+        width:100%;
+         height:100%; 
+         pointer-events:none;
+    }
+
+    /* small hint */
+    .hint {
+      position:absolute; 
+      bottom:10px; 
+      left:12px; 
+      font-size:12px; 
+      color:var(--muted);
+    }
+
+    /* audio control */
+    .audio-controls {
+      position:absolute; top:12px; right:12px; font-size:13px; color:var(--muted); backdrop-filter: blur(6px); background:rgba(255,255,255,0.02);
+      padding:6px 10px;border-radius:10px;
+    }
+    .audio-controls button{ background:transparent;border:0;color:inherit; cursor:pointer; font-weight:600 }
+
+    canvas.galaxy {
+  position: absolute;
+  left:0; 
+  top:0;
+  width:100%; 
+  height:100%;
+  z-index:0;  /* al fondo */
+  pointer-events:none;
+}
+canvas.particles {
+  position:absolute;
+  left:0; top:0;
+  width:100%; height:100%;
+  z-index:1;  /* arriba de la galaxia pero debajo del corazón */
+  pointer-events:none;
+}
+.message {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    padding: 10px 20px;
+    border-radius: 12px;
+    color: #0f0;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    white-space: normal;
+    animation: fadeInUp 2s ease forwards;
+    z-index: 3;
+  }
+
+  .hacker-text {
+    font-size: 1rem;
+    text-shadow: 0 0 5px #0f0, 0 0 10px #0f0;
+  }
+
+  @keyframes fadeInUp {
+    0% { opacity: 0; transform: translate(-50%, 20px); }
+    100% { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .return-btn {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, rgba(255,100,200,0.25), rgba(0,200,255,0.25));
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 15px rgba(255,150,255,0.6);
+  transition: all 0.4s ease;
+  z-index: 9999;
+  animation: floaty 3s ease-in-out infinite;
+  backdrop-filter: blur(4px);
+}
+
+.return-btn:hover {
+  background: linear-gradient(135deg, #ff00cc, #00ccff);
+  box-shadow: 0 0 30px #ff99ff, 0 0 50px #00ffff;
+  transform: scale(1.12);
+  text-shadow: 0 0 8px #fff;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+  /* ✨ Giro */
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  </style>
+</head>
+<body>
+  <!-- Fondo galaxia (ocupa toda la pantalla, no depende del stage) -->
+  <canvas class="galaxy" id="galaxy" width="1920" height="877"></canvas>
+
+  <!-- Contenedor general -->
+  <div class="wrap">
+
+    <!-- Texto superior -->
+    <div class="top-msg">
+      <div class="glitch" id="topGlitch" data-text="Lana del Rey: Diet Mountain Dew">Lana del Rey: Diet Mountain Dew</div>
+    </div>
+
+    <!-- Escenario principal (stage) -->
+    <div class="stage" id="stage">
+
+      <!-- Contenedor del corazón -->
+      <div class="heart-wrap" id="heartWrap">
+        <!-- Canvas para partículas del corazón -->
+        <canvas class="particles" id="particles" width="275" height="275" style="width: 100%; height: 100%;"></canvas>
+
+        <!-- SVG corazón -->
+        <svg class="heart" viewBox="0 0 100 100" id="heartSVG" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <clipPath id="fillClip">
+              <rect id="fillRect" x="0" y="100" width="100" height="0"></rect>
+            </clipPath>
+            <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stop-color="#ff9ab6"></stop>
+              <stop offset="100%" stop-color="#ff477e"></stop>
+            </linearGradient>
+          </defs>
+
+          <!-- Contorno -->
+          <path d="M50 86 L46 82 C20 62 6 46 6 32 C6 20 16 10 28 10 C36 10 42 14 46 20 C50 14 56 10 64 10 C76 10 86 20 86 32 C86 46 72 62 50 82 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.5"></path>
+
+          <!-- Relleno -->
+          <g clip-path="url(#fillClip)">
+            <path d="M50 86 L46 82 C20 62 6 46 6 32 C6 20 16 10 28 10 C36 10 42 14 46 20 C50 14 56 10 64 10 C76 10 86 20 86 32 C86 46 72 62 50 82 Z" fill="url(#g1)"></path>
+            <path d="M50 86 L46 82 C20 62 6 46 6 32 C6 20 16 10 28 10 C36 10 42 14 46 20 C50 14 56 10 64 10 C76 10 86 20 86 32 C86 46 72 62 50 82 Z" fill="rgba(255,255,255,0.04)"></path>
+          </g>
+
+          <!-- Acento -->
+          <circle cx="50" cy="40" r="2.6" fill="rgba(255,255,255,0.08)"></circle>
+        </svg>
+      </div>
+      <!-- Mensaje flotante -->
+  <div class="message" id="message1">
+    <div class="hacker-text">Pasar tiempo contigo es lo ma/ :?^*/+&lt; [&amp;, ?[ *1&amp;;[$ %@[+-#|.*/</div>
+  </div>
+      <!-- Mensajes y controles -->
+      <div class="status" id="status">0%</div>
+      
+
+      <div class="audio-controls" id="audioControls">
+        <button id="playBtn">⏸ pausar música</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio: reemplaza src por tu mp3 -->
+  <audio id="audio" loop="" preload="auto">
+    <source src="song/Lana Del Rey-Diet Mountain Dew (The Flight Demo-lyrics) [1nPi_r5z_Mk].mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <script>
+    /***********************
+     * CONFIGURABLES
+     ***********************/
+     const phrases = [
+            "Quiero tener un increible viaje junto a ti...",
+        ];
+    const OPEN_ON_FILL = 'particulas.html'; // <-- Cambia esto por la ruta que quieres abrir cuando el corazón se llene.
+    const TOP_MESSAGE = 'Lana del Rey: Diet Mountain Dew'; // Texto superior (también se actualiza dinámicamente)
+    const MESSAGES_POOL = [
+      "sigue dando click",
+      "lo bueno se hace esperar",
+      "No pares",
+      "vida extra +1 ",
+      "Corazón +1",
+      "Recuerda sonreír",
+      "Mensaje secreto",
+      "Código: 42#$%^&",
+      "sigue dando click",
+      "lo bueno se hace esperar",
+      "No pares",
+      "vida extra +1 ",
+      "Corazón +1",
+      "Recuerda sonreír",
+      "Mensaje secreto",
+      "Código: 42#$%^&"
+    ]; 
+    // Mensajes que saldrán como partículas. Modifica aquí.
+    const FILL_RATE_PER_S = 0.55; // cuánto se llena por segundo mientras mantienes pulsado (0.0 - 1.0)
+    const DECAY_RATE_PER_S = 0.45; // cuánto decae por segundo cuando sueltas (para requerir presionar continuo)
+    const PARTICLES_PER_S = 70; // intensidad de partículas mientras se mantiene
+    const MESSAGE_EVERY_N_PARTICLES = 12; // cada N partículas aparece un mensaje-flotante
+    const OPEN_DELAY_MS = 550; // retraso antes de abrir la página al llenarse
+
+    /***********************
+     * ELEMENTOS & ESTADO
+     ***********************/
+    const heartSVG = document.getElementById('heartSVG');
+    const fillRect = document.getElementById('fillRect');
+    const heartWrap = document.getElementById('heartWrap');
+    const particlesCanvas = document.getElementById('particles');
+    const status = document.getElementById('status');
+    const topGlitch = document.getElementById('topGlitch');
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const slides = document.querySelectorAll('.slide');
+    /***********************
+ * GALAXIA CON ESTRELLAS
+ ***********************/
+  const galaxyCanvas = document.getElementById('galaxy');
+   const gctx = galaxyCanvas.getContext('2d');
+
+    let stars = [];
+    let shootingStars = [];
+
+     const hackerLetters = "█▓▒░0101!@#$%^&*()_+-=[]{}|;:,.<>?/";
+    
+    // Configuración del tiempo del glitch
+    const HACKER_ITERATIONS = 8;   // más alto = efecto más largo
+    const HACKER_FRAME_MS   = 70;  // más alto = cada frame más lento
+    const HACKER_REPEAT_MS  = 10000; // tiempo entre repeticiones del efecto
+
+    function hackerEffect(element, finalText, iterations = HACKER_ITERATIONS, frameMs = HACKER_FRAME_MS) {
+      let iteration = 0;
+      const step = 1 / iterations;
+
+      const interval = setInterval(() => {
+        element.textContent = finalText
+          .split('')
+          .map((letter, index) => {
+            if (index < iteration || letter === ' ') {
+              return finalText[index];
+            }
+            return hackerLetters[Math.floor(Math.random() * hackerLetters.length)];
+          })
+          .join('');
+
+        if (iteration >= finalText.length) {
+          clearInterval(interval);
+          element.classList.add("complete");
+        }
+        iteration += step;
+      }, frameMs);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const hackerElement = document.querySelector("#message1 .hacker-text");
+      if (!hackerElement) return;
+      const finalText = hackerElement.textContent;
+
+      function loopGlitch() {
+        hackerElement.classList.remove("complete");
+        hackerEffect(hackerElement, finalText);
+      }
+
+      // ejecución inicial
+      loopGlitch();
+
+      // repetir
+      setInterval(loopGlitch, HACKER_REPEAT_MS);
+    });
+
+
+// redimensiona
+// redimensiona
+function resizeGalaxy(){
+  galaxyCanvas.width = galaxyCanvas.clientWidth * devicePixelRatio;
+  galaxyCanvas.height = galaxyCanvas.clientHeight * devicePixelRatio;
+  gctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+
+window.addEventListener('resize', resizeGalaxy);
+resizeGalaxy();
+
+// crea estrellas iniciales
+for(let i=0;i<120;i++){
+  stars.push({
+    x: Math.random()*galaxyCanvas.width,
+    y: Math.random()*galaxyCanvas.height,
+    r: Math.random()*1.5+0.5,
+    alpha: Math.random(),
+    speed: 0.005 + Math.random()*0.015
+  });
+}
+
+// animación galaxia
+function updateGalaxy(){
+  gctx.clearRect(0,0,galaxyCanvas.width,galaxyCanvas.height);
+
+  // fondo degradado espacio
+  let grad = gctx.createLinearGradient(0,0,0,galaxyCanvas.height);
+  grad.addColorStop(0,"#05010a");
+  grad.addColorStop(1,"#0b0f1a");
+  gctx.fillStyle = grad;
+  gctx.fillRect(0,0,galaxyCanvas.width,galaxyCanvas.height);
+
+  // estrellas titilantes
+  for(let s of stars){
+    s.alpha += s.speed * (Math.random()<0.5?-1:1);
+    if(s.alpha<0.2) s.alpha=0.2;
+    if(s.alpha>1) s.alpha=1;
+    gctx.beginPath();
+    gctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    gctx.fillStyle=`rgba(255,255,255,${s.alpha})`;
+    gctx.fill();
+  }
+
+  // estrellas fugaces
+  if(Math.random()<0.002){ // probabilidad pequeña
+    shootingStars.push({
+      x: Math.random()*galaxyCanvas.width,
+      y: Math.random()*galaxyCanvas.height*0.5,
+      vx: -6 - Math.random()*4,
+      vy: 2 + Math.random()*2,
+      len: 120,
+      life: 0
+    });
+  }
+
+  for(let i=shootingStars.length-1;i>=0;i--){
+    let sh = shootingStars[i];
+    sh.x += sh.vx;
+    sh.y += sh.vy;
+    sh.life++;
+
+    gctx.strokeStyle="white";
+    gctx.lineWidth=2;
+    gctx.beginPath();
+    gctx.moveTo(sh.x,sh.y);
+    gctx.lineTo(sh.x - sh.len*sh.vx*0.05, sh.y - sh.len*sh.vy*0.05);
+    gctx.stroke();
+
+    if(sh.x < -200 || sh.y > galaxyCanvas.height+200) shootingStars.splice(i,1);
+  }
+
+  requestAnimationFrame(updateGalaxy);
+}
+updateGalaxy();
+
+
+    topGlitch.dataset.text = TOP_MESSAGE;
+    topGlitch.textContent = TOP_MESSAGE;
+
+    // tamaño canvas
+    function resizeCanvas(){
+      particlesCanvas.width = particlesCanvas.clientWidth * devicePixelRatio;
+      particlesCanvas.height = particlesCanvas.clientHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+
+    // PARTÍCULAS - simple motor 2D
+    const ctx = particlesCanvas.getContext('2d');
+    let particles = [];
+    let msgParticles = [];
+    let lastTime = performance.now();
+    let isHolding = false;
+    let progress = 0; // 0..1
+    let particleAccumulator = 0;
+    let particleCountTotal = 0;
+    let opened = false;
+
+    // helpers random
+    function rand(min,max){ return Math.random()*(max-min)+min }
+    function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]}
+
+    // Emite N partículas desde el corazón center
+    function emitParticles(n){
+      const rect = heartWrap.getBoundingClientRect();
+      const cx = rect.left + rect.width/2 - particlesCanvas.getBoundingClientRect().left;
+      const cy = rect.top + rect.height/2 - particlesCanvas.getBoundingClientRect().top;
+      for(let i=0;i<n;i++){
+        const angle = rand(-Math.PI/1.8, Math.PI/1.8) + (Math.random()<0.5 ? -Math.PI/2 : Math.PI/2);
+        const s = rand(1,3.6);
+        particles.push({
+          x:cx + rand(-8,8),
+          y:cy + rand(-6,6),
+          vx: Math.cos(rand(0,Math.PI*2))*rand(0.4,2.6),
+          vy: rand(-3.5,-0.8),
+          life: rand(0.85,1.6),
+          age:0,
+          size: s,
+          hue: rand(330,360)
+        });
+        particleCountTotal++;
+        if(particleCountTotal % MESSAGE_EVERY_N_PARTICLES === 0){
+          emitMessageParticle(cx, cy);
+        }
+      }
+    }
+
+    function emitMessageParticle(cx, cy){
+      const txt = choice(MESSAGES_POOL);
+      msgParticles.push({
+        x: cx + rand(-12,12),
+        y: cy + rand(-8,8),
+        vx: rand(-0.6,0.6),
+        vy: rand(-3.2,-1.2),
+        age: 0,
+        life: rand(1.6,3.2),
+        text: txt,
+        size: rand(12,16),
+        alpha: 1
+      });
+    }
+
+    // update & draw loop
+    function update(now){
+      const dt = Math.min((now - lastTime)/1000, 0.05);
+      lastTime = now;
+
+      // handle progress filling/decay
+      if(isHolding){
+        progress += FILL_RATE_PER_S * dt;
+        if(progress > 1) progress = 1;
+      } else {
+        progress -= DECAY_RATE_PER_S * dt;
+        if(progress < 0) progress = 0;
+      }
+
+      // update SVG fill mask (rect height = progress * full)
+      const svgH = 100; // viewBox height
+      const showH = svgH * progress;
+      // fillRect's y must be (svgH - showH), height = showH
+      fillRect.setAttribute('y', String(svgH - showH));
+      fillRect.setAttribute('height', String(showH));
+
+      // particle emission while holding
+      if(isHolding){
+        particleAccumulator += PARTICLES_PER_S * dt;
+        const toEmit = Math.floor(particleAccumulator);
+        if(toEmit>0){ emitParticles(toEmit); particleAccumulator -= toEmit; }
+      } else {
+        particleAccumulator = 0;
+      }
+
+      // update particles
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.age += dt;
+        p.vy += 6.5 * dt; // gravity
+        p.x += p.vx;
+        p.y += p.vy;
+        // fade
+        if(p.age > p.life) particles.splice(i,1);
+      }
+
+      // update message particles
+      for(let i=msgParticles.length-1;i>=0;i--){
+        const m = msgParticles[i];
+        m.age += dt;
+        m.vy += 2.2 * dt;
+        m.x += m.vx;
+        m.y += m.vy;
+        m.alpha = 1 - (m.age / m.life);
+        if(m.age > m.life) msgParticles.splice(i,1);
+      }
+
+      // draw
+      ctx.clearRect(0,0,particlesCanvas.width,particlesCanvas.height);
+      // particles
+      for(const p of particles){
+        const a = 1 - (p.age / p.life);
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${p.hue},90%,60%,${a})`;
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // messages
+      ctx.globalAlpha = 1;
+      ctx.font = 'bold 14px "Segoe UI",Arial';
+      for(const m of msgParticles){
+        ctx.globalAlpha = m.alpha;
+        // background pill
+        const padding = 8;
+        const textW = ctx.measureText(m.text).width;
+        ctx.fillStyle = `rgba(0,0,0,${0.45 * m.alpha})`;
+        roundRect(ctx, m.x - padding/2, m.y - 18, textW + padding, 24, 12);
+        // text
+        ctx.fillStyle = `rgba(255,255,255,${m.alpha})`;
+        ctx.fillText(m.text, m.x, m.y);
+      }
+      ctx.globalAlpha = 1;
+
+      // update UI text
+      status.textContent = Math.round(progress*100) + '%';
+
+      // heart class toggle for filling
+      if(isHolding) heartSVG.classList.add('filling'); else heartSVG.classList.remove('filling');
+
+      // trigger open when full
+      if(progress >= 1 && !opened){
+        opened = true;
+        // final explosion
+        for(let i=0;i<140;i++) emitParticles(1);
+        for(let i=0;i<18;i++) emitMessageParticle(
+          heartWrap.getBoundingClientRect().left + heartWrap.getBoundingClientRect().width/2 - particlesCanvas.getBoundingClientRect().left,
+          heartWrap.getBoundingClientRect().top + heartWrap.getBoundingClientRect().height/2 - particlesCanvas.getBoundingClientRect().top
+        );
+        // pequeña espera y abrir
+        setTimeout(()=> {
+          // abre en la misma pestaña; si prefieres nueva pestaña: window.open(OPEN_ON_FILL,'_blank')
+          window.location.href = OPEN_ON_FILL;
+        }, OPEN_DELAY_MS);
+      }
+
+      requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+
+    // utility: rounded rect for canvas
+    function roundRect(ctx, x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // resize handling
+    function onResize(){
+      resizeCanvas();
+    }
+    window.addEventListener('resize', onResize);
+    resizeCanvas();
+
+    // Interacciones: mouse + touch
+    function startHold(e){
+      e && e.preventDefault();
+      if(e && e.touches) { lastTouch = true; }
+      isHolding = true;
+      particleCountTotal = 0;
+      // try play audio on first interaction if web blocked
+      tryPlayAudioOnUserGesture();
+    }
+    function endHold(e){
+      e && e.preventDefault();
+      isHolding = false;
+    }
+    heartWrap.addEventListener('mousedown', startHold);
+    window.addEventListener('mouseup', endHold);
+    heartWrap.addEventListener('touchstart', startHold, {passive:false});
+    window.addEventListener('touchend', endHold, {passive:false});
+
+    // also toggle play/pause audio via UI
+    playBtn.addEventListener('click', async ()=>{
+      if(audio.paused){
+        try{ await audio.play(); playBtn.textContent = '⏸ pausar música'; } catch(e){ playBtn.textContent = '🔇 permiso requerido'; }
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶ reproducir música';
+      }
+    });
+
+    // Auto-play attempt on load muted (some browsers require gesture)
+    (async function tryAutoplayMuted(){
+      audio.muted = true;
+      try { await audio.play(); audio.pause(); audio.muted = false; } catch(e){ audio.muted = false; /* expect user gesture */ }
+    })();
+
+    // Play audio when first user gesture if blocked
+    let userGestureTried = false;
+    async function tryPlayAudioOnUserGesture(){
+      if(userGestureTried) return;
+      userGestureTried = true;
+      try {
+        await audio.play();
+        playBtn.textContent = '⏸ pausar música';
+      } catch(e){
+        // cannot autoplay with sound; show hint in button text
+        playBtn.textContent = '▶ reproducir música';
+      }
+    }
+
+    // Accessibility: keyboard start/stop (space)
+    window.addEventListener('keydown', (e)=>{
+      if(e.code === 'Space'){ e.preventDefault(); startHold(); }
+    });
+    window.addEventListener('keyup', (e)=>{
+      if(e.code === 'Space'){ e.preventDefault(); endHold(); }
+    });
+
+    // small initial "pulse" status
+    status.textContent = '0%';
+
+    // ensure canvas covers stage
+    function adaptCanvasSize(){
+      particlesCanvas.style.width = '100%';
+      particlesCanvas.style.height = '100%';
+      resizeCanvas();
+    }
+    adaptCanvasSize();
+
+    /***********************
+     * FIN
+     ***********************/
+  </script>
+ <!-- 🔮 Botón de retorno -->
+<a href="index.html" class="return-btn" id="btnReturn">⟵ Volver al Universo</a>
+<audio id="warpSound" preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_41a68b2b14.mp3" type="audio/mpeg">
+</audio>
+<script>
+const btnReturn = document.getElementById("btnReturn");
+const warpSound = document.getElementById("warpSound");
+
+btnReturn.addEventListener("click", (event) => {
+  event.preventDefault(); // evita que cambie de página de inmediato
+  warpSound.currentTime = 0;
+  warpSound.volume = 0.4;
+  warpSound.play();
+
+  // ✨ animación de brillo y salto galáctico
+  btnReturn.style.boxShadow = "0 0 40px #fff, 0 0 80px #ff00ff";
+  btnReturn.style.transform = "scale(1.3)";
+  btnReturn.style.transition = "all 0.4s ease";
+
+  // después del sonido, regresa a la página principal
+  setTimeout(() => {
+    window.location.href = btnReturn.href;
+  }, 800); // 0.8 segundos para que suene antes de cambiar
+});
+</script>
+
+</body>
+</html>

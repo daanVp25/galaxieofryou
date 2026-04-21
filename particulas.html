@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Estrellas de FOTOS📸</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      color: white;
+      font-family: 'Arial', sans-serif;
+    }
+    #btnFullscreen {
+  position: absolute;
+  top: 25px;
+  right: 25px; /* 👈 CAMBIADO de left: 20px; a right: 25px; */
+  padding: 10px 22px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+  color: white;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+
+#btnFullscreen:hover {
+  background: linear-gradient(135deg, #00ccff, #ff66cc);
+  box-shadow: 0 0 25px #ff99ff, 0 0 45px #00ffff;
+  transform: scale(1.1);
+}
+
+    #lyrics {
+      position: absolute;
+      bottom: 30px;
+      width: 100%;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff69b4, 0 0 20px #ffffff;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      z-index: 5;
+    }
+
+    /* --- Partículas tipo corazones y "Te Amo" --- */
+    .particle {
+      position: absolute;
+      font-size: 24px;
+      font-weight: bold;
+      color: #ff4d6d;
+      text-shadow: 0 0 10px white, 0 0 20px pink;
+      pointer-events: none;
+      animation: explode 1.5s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes explode {
+      from {
+        transform: translate(0,0) scale(1);
+        opacity: 1;
+      }
+      to {
+        transform: translate(var(--x), var(--y)) scale(0.5);
+        opacity: 0;
+      }
+    }
+    .return-btn {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, rgba(255,100,200,0.25), rgba(0,200,255,0.25));
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 15px rgba(255,150,255,0.6);
+  transition: all 0.4s ease;
+  z-index: 9999;
+  animation: floaty 3s ease-in-out infinite;
+  backdrop-filter: blur(4px);
+}
+
+.return-btn:hover {
+  background: linear-gradient(135deg, #ff00cc, #00ccff);
+  box-shadow: 0 0 30px #ff99ff, 0 0 50px #00ffff;
+  transform: scale(1.12);
+  text-shadow: 0 0 8px #fff;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+  /* ✨ Giro */
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  </style>
+</head>
+<body>
+  <button id="btnFullscreen">Pantalla completa</button>
+  <canvas id="miCanvas"></canvas>
+  <div id="lyrics"></div>
+
+  <!-- 🎵 Música de fondo -->
+  <audio id="miCancion" preload="auto">
+    <source src="song/Jósean Log - Beso (Lyric Video).mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.module.js"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // --- Escena, cámara y render ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("miCanvas") });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    // --- Fondo estrellado ---
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 2000;
+    const starPositions = [];
+    for (let i = 0; i < starCount; i++) {
+      starPositions.push((Math.random() - 0.5) * 2000);
+      starPositions.push((Math.random() - 0.5) * 2000);
+      starPositions.push((Math.random() - 0.5) * 2000);
+    }
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 });
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene.add(stars);
+
+    // --- Estrellas fugaces con imágenes ---
+    const loader = new THREE.TextureLoader();
+    const imagenes = [
+      'imagenes/WhatsApp Image 2025-10-17 at 7.10.14 PM (1).jpeg',
+      'imagenes/WhatsApp Image 2025-10-17 at 7.10.14 PM (2).jpeg',
+      'imagenes/WhatsApp Image 2025-10-17 at 7.10.14 PM (3).jpeg',
+      'imagenes/WhatsApp Image 2025-10-17 at 7.10.14 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-20 at 9.03.44 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-26 at 12.25.26 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-26 at 12.25.27 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-29 at 11.16.31 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.40 PM (1).jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.40 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.41 PM (1).jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.41 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.42 PM (1).jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.42 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.40 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.41 PM (1).jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.41 PM.jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.42 PM (1).jpeg',
+      'imagenes/WhatsApp Image 2025-10-31 at 1.07.42 PM.jpeg'
+    ];
+
+    const cantidadFugaces = 3;
+    const fugaces = [];
+
+    function crearFugaz(i) {
+      const geometry = new THREE.PlaneGeometry(5, 5);
+      const material = new THREE.MeshBasicMaterial({
+        map: loader.load(imagenes[i % imagenes.length]),
+        transparent: true
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+
+      resetFugaz(mesh);
+
+      fugaces.push({
+        mesh,
+        velocidadX: 0.01 + Math.random() * 0.02,
+        velocidadY: 0.005 + Math.random() * 0.01,
+        imagenIndex: i % imagenes.length
+      });
+    }
+
+    function resetFugaz(fugaz) {
+      fugaz.position.set(-10, (Math.random() - 0.5) * 6, -5);
+    }
+
+    for (let i = 0; i < cantidadFugaces; i++) crearFugaz(i);
+
+    // --- Letras sincronizadas ---
+    const lyrics = document.getElementById("lyrics");
+    const cancion = document.getElementById("miCancion");
+
+    const frases = [
+  // Intro
+  {
+    tiempo: 19.8,
+    texto: "BESO OOH 😘"
+  },
+  {
+    tiempo: 24.2,
+    texto: "TAN SIMPLE COMO ESO ✨"
+  },
+  {
+    tiempo: 28.3,
+    texto: "TAN SIMPLE COMO UN BESO ❤️"
+  },
+  {
+    tiempo: 32.1,
+    texto: "TODO PUEDE CAMBIAR 🔄"
+  },
+
+  // Verso 2
+  {
+    tiempo: 37.1,
+    texto: "BESO OOH 😘"
+  },
+  {
+    tiempo: 39.1,
+    texto: "TAN SIMPLE COMO ESO ✨"
+  },
+  {
+    tiempo: 43.4,
+    texto: "TAN SIMPLE COMO UN BESO ❤️"
+  },
+  {
+    tiempo: 46.7,
+    texto: "TODO PUEDE AREGLAR 🔄"
+  },
+
+  // Coro 1
+  {
+    tiempo: 52.6,
+    texto: "BÉSAME EH"
+  },
+  {
+    tiempo: 55.4,
+    texto:"JUNTO A TUS LABIOS CON LOS MÍOS OTRA VEZ 💋"
+  },
+  {
+    tiempo: 60.3,
+    texto: "QUE QUIERO AMARTE Y DECIRTE LO QUE SÉ 💖"
+  },
+  {
+    tiempo: 66.2,
+    texto: "PERO NO ENCUENTRO LAS PALABRAS, BÉSAME 😢"
+  },
+  {
+    tiempo: 69.3,
+    texto: "BÉSAME, JUNTO A TUS LABIOS CON LOS MÍOS OTRA VEZ 💋"
+  },
+  {
+    tiempo: 72.4,
+    texto: "QUE PARA ENAMORARTE COMO LO HICE AYER 💔"
+  },
+  {
+    tiempo: 86.3,
+    texto: "HAY QUE EMPEZAR POR ACERCARSE, BÉSAME 🤲"
+  },
+
+  // Interludio (Musical / Voz de fondo)
+  {
+    tiempo: 92.3,
+    texto: "(BESO, FRAGMENTO DE UNIVERSO...) 🌌"
+  },
+  {
+    tiempo: 95.9,
+    texto: "(RITUAL FRENTE A LO ADVERSO...) 🔮"
+  },
+  {
+    tiempo: 98.4,
+    texto: "(CAPRICHO NATURAL...) 🍃"
+  },
+
+  // Coro 2
+  {
+    tiempo: 100.4,
+    texto: "BÉSAME, JUNTO A TUS LABIOS CON LOS MÍOS OTRA VEZ 💋"
+  },
+  {
+    tiempo: 104.4,
+    texto: "QUE QUIERO AMARTE Y DECIRTE LO QUE SÉ 💖"
+  },
+  {
+    tiempo: 108.4,
+    texto: "PERO NO ENCUENTRO LAS PALABRAS, BÉSAME 😢"
+  },
+  {
+    tiempo: 110.4,
+    texto: "BÉSAME, JUNTO A TUS LABIOS CON LOS MÍOS OTRA VEZ 💋"
+  },
+  {
+    tiempo: 115.3,
+    texto: "QUE PARA ENAMORARTE COMO LO HICE AYER 💔"
+  },
+  {
+    tiempo: 117.9,
+    texto: "HAY QUE EMPEZAR POR ACERCARSE, BÉSAME 🤲"
+  },
+
+  // Outro (Voz de fondo / Fin)
+  {
+    tiempo: 120.0,
+    texto: "(BESO, LENGUAJE TAN DIVERSO...) 🌈"
+  },
+  {
+    tiempo: 124.6,
+    texto: "(CAMINO SIN REGRESO...) 🚶‍♂️"
+  },
+  {
+    tiempo: 125.9,
+    texto: "(ELIXIR INMORTAL...) 🧪"
+  }
+];
+
+
+    let fraseActual = 0;
+
+    cancion.addEventListener("timeupdate", () => {
+      if (fraseActual < frases.length && cancion.currentTime >= frases[fraseActual].tiempo) {
+        lyrics.textContent = frases[fraseActual].texto;
+        lyrics.style.opacity = 1;
+
+        setTimeout(() => {
+          lyrics.style.opacity = 0;
+        }, 4000);
+
+        fraseActual++;
+      }
+    });
+
+    // --- Animación ---
+    function animate() {
+      requestAnimationFrame(animate);
+      stars.rotation.y += 0.0005;
+
+      fugaces.forEach((f) => {
+        f.mesh.position.x += f.velocidadX;
+        f.mesh.position.y -= f.velocidadY;
+
+        if (f.mesh.position.x > 10 || f.mesh.position.y < -6) {
+          resetFugaz(f.mesh);
+          f.imagenIndex = (f.imagenIndex + 1) % imagenes.length;
+          f.mesh.material.map = loader.load(imagenes[f.imagenIndex]);
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // --- Ajustar pantalla ---
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- Botón fullscreen ---
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // --- Iniciar música al clic ---
+    document.body.addEventListener("click", () => {
+      if (cancion.paused) {
+        cancion.currentTime = 15; // ⏱️ arranca en el minuto 1:00 (60 segundos)
+        cancion.play();
+      }
+    });
+
+    // --- 💖 Partículas de corazones + "Te Amo" ---
+    function crearParticulas(x, y) {
+      const mensajes = ["❤️", "🐻", "💖", "💕", "Te pienso", "🐻", "Te quiero", "🐻", "💘", "💞", "Te anhelo", "🐻", "💘", "💞"];
+      for (let i = 0; i < 10; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.textContent = mensajes[Math.floor(Math.random() * mensajes.length)];
+        document.body.appendChild(particle);
+
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = 80 + Math.random() * 50;
+        const offsetX = Math.cos(angle) * distance + "px";
+        const offsetY = Math.sin(angle) * distance + "px";
+
+        particle.style.setProperty("--x", offsetX);
+        particle.style.setProperty("--y", offsetY);
+
+        setTimeout(() => particle.remove(), 1500);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      crearParticulas(e.clientX, e.clientY);
+    });
+  </script>
+   <!-- 🔮 Botón de retorno -->
+<a href="index.html" class="return-btn" id="btnReturn">⟵ Volver al Universo</a>
+<audio id="warpSound" preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_41a68b2b14.mp3" type="audio/mpeg">
+</audio>
+<script>
+const btnReturn = document.getElementById("btnReturn");
+const warpSound = document.getElementById("warpSound");
+
+btnReturn.addEventListener("click", (event) => {
+  event.preventDefault(); // evita que cambie de página de inmediato
+  warpSound.currentTime = 0;
+  warpSound.volume = 0.4;
+  warpSound.play();
+
+  // ✨ animación de brillo y salto galáctico
+  btnReturn.style.boxShadow = "0 0 40px #fff, 0 0 80px #ff00ff";
+  btnReturn.style.transform = "scale(1.3)";
+  btnReturn.style.transition = "all 0.4s ease";
+
+  // después del sonido, regresa a la página principal
+  setTimeout(() => {
+    window.location.href = btnReturn.href;
+  }, 800); // 0.8 segundos para que suene antes de cambiar
+});
+</script>
+</body>
+</html>
